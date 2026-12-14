@@ -8,7 +8,7 @@ This capability allows the agent to gather all information required to become a 
    - "Are we in an air-gapped environment or do I have internet access?"
    - "What specific domain are we researching?"
 
-2. **Resolve internal sources from config (don't re-ask):** Read `ai_internal_sources` and `ai_mcp_servers` from the resolved config. **Per-run confirmation:** state what is configured and confirm the scopes — e.g. "Researching against Jira projects FOO, BAR and Confluence space ML — still correct?" The user can adjust scopes for this run without editing config. If these keys are missing, ask which sources exist and offer to record them for later runs (Phase 3 wires this to `core.knowledge_sources`).
+2. **Resolve internal sources from config (don't re-ask):** `uv run "{project-root}/_bmad/scripts/resolve_config.py" --project-root "{project-root}" --resolve-sources --scope research`. **Per-run confirmation:** state the sources and their targets and confirm them, e.g. "Researching against jira-fraud (project=FRAUD, RISK) and confluence-ml (space=ML), still correct?" The user can narrow or widen targets for this run without editing config. When `configured` is false or nothing matches, ask which sources exist, use them for this run, and offer the `sources` capability to record them.
 
 3. **Air-gapped background folder:** In an air-gapped environment, also ask for the location of a **background folder** containing PDFs and similar reference files. This can be **any path the user names** — not only the conventional `imports/` layout — and complements whatever MCP servers or exports exist.
 
@@ -25,22 +25,22 @@ This capability allows the agent to gather all information required to become a 
 
 ### Mode B: Internal Discovery (Air-Gapped or Corporate)
 
-Resolve each source through `ai_mcp_servers` **first** — if a server is recorded for it, use B1; otherwise B2. Air-gapped networks often run their **own internal MCP servers** (mirrors/gateways); never assume air-gapped means export-only. Both paths feed the same Domain Knowledge Base — only acquisition differs.
+Take each resolved source by its `kind`: `mcp` uses B1 through the server named in `tool`; `path` uses B2 on its `resolved_target`; `url` is fetched; `cli` runs the named CLI. Follow each source's `guidance`. Air-gapped networks often run their **own internal MCP servers** (mirrors/gateways); never assume air-gapped means export-only. Both paths feed the same Domain Knowledge Base — only acquisition differs.
 
-**B1: MCP query (per source with a recorded server)**
-- **Jira** (`ai_internal_sources.jira.mode: mcp`): use the recorded server's search tool (JQL) to pull issues matching the domain keywords within the project keys in `ai_internal_sources.jira.scope`; prioritize post-mortems, bugs with `resolution=Won't Fix`, and epics.
-- **Confluence:** search the spaces listed in scope for design docs, project charters, and domain glossaries; read the most relevant pages in full.
-- **SharePoint:** only if the org recorded a server in `ai_mcp_servers` — otherwise it is export-only (B2).
+**B1: MCP query (`kind = "mcp"` sources)**
+- **Jira** (target names projects): use the server's search tool (JQL) to pull issues matching the domain keywords within the projects in `target`; prioritize post-mortems, bugs with `resolution=Won't Fix`, and epics.
+- **Confluence** (target names spaces): search those spaces for design docs, project charters, and domain glossaries; read the most relevant pages in full.
+- **SharePoint:** only through a server the organization provides; otherwise it is a `path` export (B2).
 - **Network shares:** if the share is mounted, prefer native `find`/`grep`/`Read` at the scope path over MCP; use a filesystem MCP server only for unmounted/remote shares.
 - Cite every claim with the issue URL/ID or page identifier the server returns.
 
-**B2: Export / drop-folder consumption (sources without a server)**
-- **Inventory first:** list `{project-root}/imports/` and the user-named background folder (`find`, file counts, date stamps) before reading anything.
+**B2: Export / drop-folder consumption (`kind = "path"` sources)**
+- **Inventory first:** list each `path` source's `resolved_target` (usually under `{project-root}/imports/`) and the user-named background folder (`find`, file counts, date stamps) before reading anything.
 - **Jira exports** (`imports/jira/`, CSV/XML): parse with `grep`/Python for status, resolution, and description columns.
 - **Confluence exports** (`imports/confluence/`, unzipped HTML/XML or page PDFs): treat as a local wiki — grep titles, then read pages.
 - **SharePoint documents** (`imports/sharepoint/`) and **loose PDFs** (`imports/docs/` and the background folder): read directly — PDFs are readable natively.
 - **Cite file paths** for every claim (e.g. `imports/jira/postmortems-2025.csv`, row/issue key) — traceability parity with B1's URLs/IDs.
-- **Pause if empty:** if no MCP source is configured and `imports/` plus the background folder are empty or absent, print the export instructions (Jira Issue Navigator → CSV, Confluence space export, SharePoint downloads, PDFs into `imports/docs/` or any folder the user names) and stop — do not silently proceed with web-only research.
+- **Pause if empty:** if no `mcp` source resolved and every `path` source plus the background folder is empty or absent, print the export instructions (Jira Issue Navigator → CSV, Confluence space export, SharePoint downloads, PDFs into `imports/docs/` or any folder the user names) and stop — do not silently proceed with web-only research.
 
 ## Phase 3: Synthesize & Clarify
 1. **Identify Gaps:** After reviewing sources, list what is still unclear or contradictory.

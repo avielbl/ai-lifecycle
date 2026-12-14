@@ -5,6 +5,9 @@
 > 2. In air-gapped mode, `domain-research` and `literature-review` prompt for a **background folder** of PDFs/reference files at any user-named path — not only `imports/`.
 > 3. Export/drop-folder fallback applies only when no MCP server (detected or user-supplied) covers a source.
 
+>
+> **6.0.0 update (BMad v7):** the design stands, but its config surface moved to BMad's central read-in config. `ai_internal_sources` and `ai_mcp_servers` (§3) are replaced by `[core.knowledge_sources.<id>]` entries (`kind = "mcp"` with the exact server name in `tool`, or `kind = "path"` for `imports/` folders and mounted shares; `scope = ["research"]` and/or `["literature"]`). Alex's `sources` capability does the detection and internal-server questions that `ai-setup configure` Step 2b did, then hands the entries to `bmad-customize`. `domain-research` and `advise` read `resolve_config.py --resolve-sources --scope research`; `literature-review` reads `--scope literature`. The tracker keys (§4) became `modules.ai.experiment_tracker`, `modules.ai.tracker_url` and `modules.ai.tracker_offline`, shipped as `[bmod.config_defaults]`. §3 and §5 below describe the 5.x implementation. The current reference is the `ai/internal-sources` help topic (`skills/bmod-ai/help/internal-sources.md`).
+
 ---
 
 ## 1. Problem Statement

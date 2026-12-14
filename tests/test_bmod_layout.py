@@ -219,7 +219,7 @@ def test_agent_menu_targets_exist(folder):
 
 LEGACY = re.compile(
     r"\{output_folder\}|`docs/|ai-setup|bmad-help|module-help|(?<!llm_)config\.yaml|"
-    r"\bai_(prompt_flavor|output_folder)\b(?!\})"
+    r"\bai_(internal_sources|mcp_servers|prompt_flavor|output_folder)\b(?!\})"
 )
 # The convention line shows a project-relative example path on purpose.
 EXAMPLE = "relative to `{project-root}`"
