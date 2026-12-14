@@ -34,10 +34,10 @@ Ask for everything in one message, with defaults in brackets. Skip whatever the 
 Run from `{project-root}`:
 
 ```bash
-uv run "{skill-root}/scripts/init_project.py" --ide {ide} --tracker {tracker} --python-version {python_version} --data-location {data_location} --artifact-registry {artifact_registry} --compute {compute} --llm-provider {llm_provider} --output-folder {ai_output_folder relative to the project} --git-remote {git_remote} --yes
+uv run "{skill-root}/scripts/init_project.py" --ide {ide} --tracker {tracker} --python-version {python_version} --data-location {data_location} --artifact-registry {artifact_registry} --compute {compute} --llm-provider {llm_provider} --output-folder "{output_folder_rel}" --git-remote {git_remote} --yes
 ```
 
-Add `--llm-model`, `--compute-service`, `--data-uri` and `--artifact-uri` when the user gave them. A non-zero exit: show the error and stop.
+`{output_folder_rel}` is `{ai_output_folder}` relative to `{project-root}` (default `docs`). Add `--llm-model`, `--compute-service`, `--data-uri` and `--artifact-uri` when the user gave them. A non-zero exit: show the error and stop.
 
 The script writes the folders (`data/`, `src/`, `notebooks/`, `configs/`, `models/`, `outputs/`, `imports/`), the uv project and an empty `.venv`, `.gitignore`, `configs/llm_config.yaml`, `configs/project_infra.yaml`, `docker/` training templates, the IDE glue (`CLAUDE.md`, `.clinerules`, `AGENTS.md` or Copilot prompt files), helper scripts in `scripts/`, and a seeded memory bank at `{ai_output_folder}/memory/` (`index.md` and `imports.yaml`, never overwritten). It then runs `git init -b main` and commits the scaffold.
 

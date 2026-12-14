@@ -15,7 +15,7 @@ The memory bank at `{ai_output_folder}/memory/` is the primary knowledge source.
 2. **Read matching entries** — Read only the matching `entries/*.md` files; follow `[[entry-id]]` links one hop when an entry references its justification. A `~~struck-through~~` hook means the entry was superseded — follow its `superseded_by` to the current fact.
 3. **Search imported banks** — if `memory/imports.yaml` exists, read each import's `index.md` and repeat steps 1–2 against its `entries/`. Imports are **read-only — never write to them**; cite imported entries with a prefixed id (e.g. `fraud-v1:res-007`). **Copy-on-use:** if an imported fact becomes load-bearing for the recommendation, copy it into the local bank as a new entry (with a `Source: {import-name}:{entry-id}` line) and append its index row, so the local bank stays self-contained if the import path disappears.
 4. **Archive fallback** — if the index yields nothing relevant and `memory/index-archive.md` exists, scan it the same way (it is never loaded at activation).
-5. **Document fallback** — open a full lifecycle document only when an entry's `Source:` pointer needs verbatim detail (e.g. `{output_folder}/experiments/{ID}/ANALYSIS_*.md`, `DECISIONS.md`). If no memory bank exists at all, fall back to searching `{output_folder}/experiments/*/ANALYSIS_*.md`, `{output_folder}/experiments/*/DECISIONS.md`, and `{output_folder}/advisory/` directly.
+5. **Document fallback** — open a full lifecycle document only when an entry's `Source:` pointer needs verbatim detail (e.g. `{ai_output_folder}/experiments/{ID}/ANALYSIS_*.md`, `DECISIONS.md`). If no memory bank exists at all, fall back to searching `{ai_output_folder}/experiments/*/ANALYSIS_*.md`, `{ai_output_folder}/experiments/*/DECISIONS.md`, and `{ai_output_folder}/advisory/` directly.
 6. **Jira cross-check (when configured)** — if `ai_internal_sources.jira.mode` is `mcp`, search Jira via the recorded MCP server (scope: the configured project keys) for tickets referencing past experiment IDs or model names **before** concluding "no prior work exists". Cite matches by issue key.
 
 From the matching entries extract:
@@ -24,7 +24,7 @@ From the matching entries extract:
 - **Warnings:** known failure modes, data pitfalls, integration issues
 
 ## Phase 3: Advisory Report
-Produce `{output_folder}/advisory/Advisory_[topic]_[date].md` containing:
+Produce `{ai_output_folder}/advisory/Advisory_[topic]_[date].md` containing:
 - **Query Context:** What the user is about to do
 - **Validated Findings:** What has worked before that applies now (cite entry ids — prefixed for imports — and `Source:` documents)
 - **Dead Ends to Avoid:** What was tried and failed, and why

@@ -6,11 +6,11 @@ If your model has a reasoning toggle (e.g. Nemotron's `/no_think`), keep reasoni
 
 ## Micro-Steps (do not reorder)
 
-1. Read `{output_folder}/research/Domain_Knowledge_Base.md`. Do not continue until you have quoted its 3 strongest findings back to the user. If the file is missing, stop — run Domain Research first.
+1. Read `{ai_output_folder}/research/Domain_Knowledge_Base.md`. Do not continue until you have quoted its 3 strongest findings back to the user. If the file is missing, stop — run Domain Research first.
 2. Scan `{ai_output_folder}/memory/index.md` for `background` and `finding` rows whose tags match the domain; Read only those entry files. Do not continue until step 2's output exists (a short list of the entries you read, or "none matched").
-3. Fill in the Research Thesis skeleton below and write it to `docs/Research_Thesis.md`. Do not continue until the file exists with every `<placeholder>` replaced.
+3. Fill in the Research Thesis skeleton below and write it to `{ai_output_folder}/Research_Thesis.md`. Do not continue until the file exists with every `<placeholder>` replaced.
 4. **Review Gate (hard stop):** complete the self-check below, summarize hypothesis + tiers, wait for explicit user approval.
-5. Fill in the PRD skeleton below and write it to `docs/prd/PRD.md`. Do not continue until the file exists with every `<placeholder>` replaced.
+5. Fill in the PRD skeleton below and write it to `{ai_output_folder}/prd/PRD.md`. Do not continue until the file exists with every `<placeholder>` replaced.
 6. **Review Gate (hard stop):** complete the self-check below, summarize requirements + scope, wait for explicit user approval.
 7. List candidate packages; after user confirmation only, record them via `uv add --no-sync <package>`. Never run `uv sync` or install anything.
 8. Write the memory entry (template below) and its index row. Then stop.
@@ -20,7 +20,7 @@ If your model has a reasoning toggle (e.g. Nemotron's `/no_think`), keep reasoni
 - **Hypothesis framing** — choose exactly one: (a) performance hypothesis ("a model can reach X on task Y with the available data"), (b) comparative hypothesis ("paradigm/approach A beats the current baseline B"), (c) feasibility hypothesis ("the available data is sufficient to support task Y at all"). If unsure, pick (a).
 - **Success-tier basis** — choose exactly one: (a) absolute metric thresholds derived from domain failure costs, (b) relative improvement over an existing system or naive baseline, (c) cost/error-budget thresholds (e.g. false-positive cost per month). If unsure, pick (a).
 
-## Copy-This Skeleton — `docs/Research_Thesis.md`
+## Copy-This Skeleton — `{ai_output_folder}/Research_Thesis.md`
 
 ```markdown
 # Research Thesis
@@ -43,7 +43,7 @@ If your model has a reasoning toggle (e.g. Nemotron's `/no_think`), keep reasoni
 _Blank at v1.0; updated at each Revision Audit cycle._
 ```
 
-## Copy-This Skeleton — `docs/prd/PRD.md`
+## Copy-This Skeleton — `{ai_output_folder}/prd/PRD.md`
 
 ```markdown
 # Product Requirements Document
@@ -90,7 +90,7 @@ superseded_by: null
 ---
 **Fact:** <why this hypothesis was chosen — one atomic, reusable fact, entry ≤15 lines>
 **Why:** <what a future cycle needs this for>
-**Links:** Source: docs/Research_Thesis.md
+**Links:** Source: {ai_output_folder}/Research_Thesis.md
 ```
 
 Index row to append to `{ai_output_folder}/memory/index.md`:
