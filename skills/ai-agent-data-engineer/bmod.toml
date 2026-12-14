@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-ai"
+source = "github:avielbl/ai-lifecycle/skills"
+
+[skill.help]
+persona = "Sam, AI Data Engineer"
+phase = "analyze"
+when = "EDA, data quality, leakage and split checks, baseline floor, EDA notebook"
+writes = "{modules.ai.output_folder}/eda/EDA_Report.md + notebooks/eda_report.ipynb"
+after = ["ai-agent-researcher"]

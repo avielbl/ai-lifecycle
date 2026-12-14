@@ -1,0 +1,14 @@
+[skill]
+bmod = "bmod-ai"
+source = "github:avielbl/ai-lifecycle/skills"
+recommended_skills = [
+  { skill = "bmad-customize", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+]
+
+[skill.help]
+persona = "Alex, AI Domain Expert"
+phase = "analyze"
+when = "Domain research, internal sources, research thesis/PRD, revision audit, past findings"
+not_when = "Software product PRDs (method's bmad-agent-pm)"
+writes = "{modules.ai.output_folder}/research/, prd/, revisions/, advisory/"
+after = ["ai-agent-researcher", "ai-agent-data-engineer"]

@@ -3,3 +3,4 @@ __pycache__/
 
 # Local Claude Code settings and agent worktrees
 .claude/
+.pytest_cache/

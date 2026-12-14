@@ -1,0 +1,80 @@
+[module]
+role = "AI/ML project lifecycle, any paradigm: research, EDA, architecture, TECHSPEC, infra, experiments, analysis, revision, deployment."
+not_for = "App features or general software delivery (method), creative writing (creative), skill authoring (toolsmith)."
+docs_url = "https://github.com/avielbl/ai-lifecycle#readme"
+rules = [
+  "Docs and memory bank live in modules.ai.output_folder (default docs/).",
+  "One stage per session; agents stop at a review gate after each document.",
+  "No package installs before Stage 5 infra (`uv sync`).",
+  "A TECHSPEC is a contract: locked before training, never edited after.",
+]
+
+[[routes]]
+kind = "entry"
+when = "New ML project, empty folder"
+recommend = "ai-new-project"
+why = "Scaffolds uv, git, tracker/compute config and the memory bank."
+
+[[routes]]
+kind = "entry"
+when = "New ML problem to frame, or existing project"
+recommend = "ai-agent-domain-expert (domain-research)"
+alt = ["ai-agent-researcher (literature-review)"]
+why = "Stage 1: research the domain before framing."
+topic = "ai/lifecycle"
+
+[[routes]]
+kind = "intent"
+when = "What worked before, dead ends, past results"
+recommend = "ai-agent-domain-expert (advise)"
+why = "Answers from the project memory bank."
+topic = "ai/memory-bank"
+
+[[routes]]
+kind = "intent"
+when = "Connect Jira, Confluence, shares or internal MCP"
+recommend = "ai-agent-domain-expert (sources)"
+why = "Records them as core.knowledge_sources."
+topic = "ai/internal-sources"
+
+[[routes]]
+kind = "state"
+when = "PRD approved, no EDA report"
+recommend = "ai-agent-data-engineer (eda)"
+why = "Stage 2: data quality and baseline floor."
+
+[[routes]]
+kind = "state"
+when = "EDA approved, no architecture"
+recommend = "ai-agent-researcher (architecture)"
+alt = ["ai-agent-researcher (detailed-design)"]
+why = "Stages 3-4: paradigm, stack, INF/EXP tasks."
+
+[[routes]]
+kind = "state"
+when = "Design approved, experiment lacks TECHSPEC or infra"
+recommend = "ai-agent-mlops-engineer (techspec)"
+alt = ["ai-agent-mlops-engineer (infra)"]
+why = "Stages 4.5-5: contract, then first `uv sync`."
+
+[[routes]]
+kind = "state"
+when = "TECHSPEC locked, infra smoke test passed"
+recommend = "ai-agent-experimentation-engineer (experiment)"
+alt = ["ai-agent-experimentation-engineer (results)"]
+why = "Stages 6-6.5: logged runs, raw results."
+
+[[routes]]
+kind = "state"
+when = "RESULTS written, no ANALYSIS"
+recommend = "ai-agent-researcher (analysis)"
+alt = ["ai-agent-experimentation-engineer (hparam)"]
+why = "Stage 7: verdict against tiers and thesis."
+
+[[routes]]
+kind = "state"
+when = "Cycle analysed"
+recommend = "ai-agent-domain-expert (revision-audit)"
+alt = ["ai-agent-mlops-engineer (deployment)"]
+why = "Stage 8 amends docs; Stage 9 ships once the goal is met."
+topic = "ai/lifecycle"

@@ -1,0 +1,11 @@
+[skill]
+bmod = "bmod-ai"
+source = "github:avielbl/ai-lifecycle/skills"
+
+# Optional compact Turn-1 help metadata read by bmad knowledge.py --digest.
+[skill.help]
+phase = "anytime"
+when = "Scaffold a new ML project: uv, git, tracker, compute, IDE glue, memory bank"
+not_when = "Project already scaffolded (start Stage 1 with ai-agent-domain-expert)"
+writes = "{project-root}/ (scaffold) + {modules.ai.output_folder}/memory/"
+after = ["ai-agent-domain-expert"]

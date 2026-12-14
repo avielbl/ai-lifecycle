@@ -1,0 +1,11 @@
+[skill]
+bmod = "bmod-ai"
+source = "github:avielbl/ai-lifecycle/skills"
+
+[skill.help]
+persona = "Maya, AI Researcher"
+phase = "plan"
+when = "Literature review, model paradigm and architecture, detailed design, experiment analysis"
+not_when = "Software system architecture (method's bmad-agent-architect)"
+writes = "{modules.ai.output_folder}/architecture/, design/, experiments/<EXP>/ANALYSIS_*.md"
+after = ["ai-agent-mlops-engineer", "ai-agent-domain-expert"]
