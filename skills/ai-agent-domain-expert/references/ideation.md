@@ -4,13 +4,13 @@
 Produces the Research Thesis and Product Requirements Document (PRD) by synthesizing domain research findings into a structured problem definition with measurable success criteria.
 
 ## Phase 1: Inputs
-1. Read `{output_folder}/research/Domain_Knowledge_Base.md` (produced by domain-research capability).
+1. Read `{ai_output_folder}/research/Domain_Knowledge_Base.md` (produced by domain-research capability).
 2. If missing, return to **Domain Research** first.
 3. Confirm with the user: "Have there been any developments since the Domain Knowledge Base was written that I should factor in?"
 4. **Memory retrieval:** Scan the memory index for `background` and `finding` entries whose tags match the domain, and read the matching entry files before framing the thesis.
 
 ## Phase 2: Research Thesis
-Produce `docs/Research_Thesis.md` containing:
+Produce `{ai_output_folder}/Research_Thesis.md` containing:
 - **Active Hypothesis:** The single most important question this project must answer.
 - **Domain Failure Costs:** What does failure look like in real-world terms? Quantify where possible.
 - **Data Characterization:** What data is available, what is its known quality, and what are the known limitations?
@@ -24,7 +24,7 @@ Produce `docs/Research_Thesis.md` containing:
 The Research Thesis is the **single source of truth** for all downstream agents. Every architectural and design decision must trace back to it.
 
 ## Phase 3: Product Requirements Document (PRD)
-Produce `docs/prd/PRD.md` containing:
+Produce `{ai_output_folder}/prd/PRD.md` containing:
 - **Problem Statement:** One paragraph, no jargon.
 - **User/Stakeholder Needs:** Who is affected and what do they need?
 - **Functional Requirements:** What must the model do? (FR-001, FR-002, ...)

@@ -8,7 +8,7 @@ This capability allows the agent to gather all information required to become a 
    - "Are we in an air-gapped environment or do I have internet access?"
    - "What specific domain are we researching?"
 
-2. **Resolve internal sources from config (don't re-ask):** Read `ai_internal_sources` and `ai_mcp_servers` from the resolved config. **Per-run confirmation:** state what is configured and confirm the scopes — e.g. "Researching against Jira projects FOO, BAR and Confluence space ML — still correct?" The user can adjust scopes for this run without editing config. If these keys are missing, ask which sources exist and suggest running `ai-setup configure` to persist the answers.
+2. **Resolve internal sources from config (don't re-ask):** Read `ai_internal_sources` and `ai_mcp_servers` from the resolved config. **Per-run confirmation:** state what is configured and confirm the scopes — e.g. "Researching against Jira projects FOO, BAR and Confluence space ML — still correct?" The user can adjust scopes for this run without editing config. If these keys are missing, ask which sources exist and offer to record them for later runs (Phase 3 wires this to `core.knowledge_sources`).
 
 3. **Air-gapped background folder:** In an air-gapped environment, also ask for the location of a **background folder** containing PDFs and similar reference files. This can be **any path the user names** — not only the conventional `imports/` layout — and complements whatever MCP servers or exports exist.
 
@@ -48,10 +48,10 @@ Resolve each source through `ai_mcp_servers` **first** — if a server is record
    - *Example:* "Internal doc X says the threshold is 0.5, but recent industry standards suggest 0.7. Which one applies to our specific context?"
 
 ## Phase 3.5: Literature Review Handoff
-Once the initial domain framing is clear, instruct the user to invoke the Researcher's (Maya) `literature-review` capability for a survey of similar work and candidate research directions, and to return here with its findings (`{output_folder}/research/Literature_Review.md`). Fold the review's comparison and recommended directions into the Prior Art section before completing the Domain Knowledge Base.
+Once the initial domain framing is clear, instruct the user to invoke the Researcher's (Maya) `literature-review` capability for a survey of similar work and candidate research directions, and to return here with its findings (`{ai_output_folder}/research/Literature_Review.md`). Fold the review's comparison and recommended directions into the Prior Art section before completing the Domain Knowledge Base.
 
 ## Phase 4: Domain Synthesis Report
-Produce a structured summary at `{output_folder}/research/Domain_Knowledge_Base.md` containing:
+Produce a structured summary at `{ai_output_folder}/research/Domain_Knowledge_Base.md` containing:
 - **Domain Fundamentals:** Key concepts, entities, and relationships.
 - **Success/Failure Definitions:** What matters in this domain?
 - **Prior Art:** What has been tried and what were the outcomes?

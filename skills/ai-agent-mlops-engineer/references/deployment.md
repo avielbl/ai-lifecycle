@@ -6,7 +6,7 @@ The final lifecycle stage (Stage 9). Jointly confirms with the user that the pro
 ## Operating Instructions
 
 ### Phase A — Goal-Attainment Review (joint decision, hard gate)
-1. **Input:** Read the Research Thesis tiers (`docs/Research_Thesis.md`), the latest Analysis document (`{ai_output_folder}/experiments/{ID}/ANALYSIS_*.md`), and the Revision Log (`{ai_output_folder}/revisions/Revision_Log.md`).
+1. **Input:** Read the Research Thesis tiers (`{ai_output_folder}/Research_Thesis.md`), the latest Analysis document (`{ai_output_folder}/experiments/{ID}/ANALYSIS_*.md`), and the Revision Log (`{ai_output_folder}/revisions/Revision_Log.md`).
 2. **Compare:** Present a structured goal-vs-achieved comparison — for each acceptance tier (Tier 1/2/3), show the target, the best achieved result, and pass/miss status, plus any open risks or caveats from the Analysis and Revision Log.
 3. **Decide jointly:** Explicitly ask the user to decide: **deploy as-is** / **one more experiment cycle** / **descope** (deploy against a reduced goal). **Ask, don't guess** — present the options with a brief recommendation, and let the user decide.
 4. **Gate:** This is a hard stop. Do **no** deployment work until the user declares the goal reached (as-is or descoped). If the user chooses another experiment cycle, hand off to `techspec` and end this capability.

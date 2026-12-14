@@ -6,9 +6,9 @@ If your model has a reasoning toggle (e.g. Nemotron's `/no_think`), keep reasoni
 
 ## Micro-Steps (do not reorder)
 
-1. Read `docs/architecture/Architecture.md` and `docs/design/Detailed_Design.md`. Do not continue until you have listed the EXP-* task(s) this contract covers.
+1. Read `{ai_output_folder}/architecture/Architecture.md` and `{ai_output_folder}/design/Detailed_Design.md`. Do not continue until you have listed the EXP-* task(s) this contract covers.
 2. Scan `{ai_output_folder}/memory/index.md` for `result` and `decision` rows whose tags intersect this experiment's topic; Read only those entry files. Do not continue until step 2's output exists (list of entries read, or "none matched") — validated params and rejected alternatives inform the contract.
-3. Create the experiment folder `{ai_output_folder}/experiments/{ID}/` (e.g. `docs/experiments/E1/`). Do not continue until the folder exists.
+3. Create the experiment folder `{ai_output_folder}/experiments/{ID}/` (e.g. `{ai_output_folder}/experiments/E1/`). Do not continue until the folder exists.
 4. Read `configs/project_infra.yaml` for data location, artifact registry, and compute topology. Present the closed choices below to the user. Do not continue until the user has decided.
 5. Fill in the TECHSPEC skeleton below and write it to `{ai_output_folder}/experiments/{ID}/TECHSPEC.md`. Do not continue until the file exists with every `<placeholder>` replaced.
 6. Request sign-off from the AI Researcher.

@@ -180,3 +180,59 @@ def test_scripts_carry_pep723_header(script):
     head = script.read_text(encoding="utf-8").splitlines()[:6]
     assert "# /// script" in head and "# ///" in head
     assert any(line.startswith('# requires-python = ">=3.11"') for line in head)
+
+
+# ── Agents ───────────────────────────────────────────────────────────────────
+
+
+def agent_dirs() -> list[Path]:
+    return sorted(SKILLS.glob("ai-agent-*"))
+
+
+@pytest.mark.parametrize("folder", agent_dirs(), ids=lambda p: p.name)
+def test_agent_customize_matches_roster(folder):
+    agent = load_toml(folder / "customize.toml")["agent"]
+    roster = {m["skill"]: m for m in load_toml(RECORD / "roster.toml")["members"]}
+    member = roster[folder.name]
+    assert (agent["name"], agent["title"], agent["icon"]) == (member["name"], member["title"], member["icon"])
+    for key in ("role", "identity", "communication_style"):
+        assert agent[key].strip()
+    assert agent["principles"]
+
+
+@pytest.mark.parametrize("folder", agent_dirs(), ids=lambda p: p.name)
+def test_agent_menu_targets_exist(folder):
+    menu = load_toml(folder / "customize.toml")["agent"]["menu"]
+    codes = [item["code"] for item in menu]
+    assert len(codes) == len(set(codes))
+    for item in menu:
+        assert ("skill" in item) != ("prompt" in item), item["code"]
+        for ref in re.findall(r"\{skill-root\}/([\w/.-]+\.md)", item.get("prompt", "")):
+            assert (folder / ref).is_file(), f"{folder.name}: {ref}"
+    # every guided overlay belongs to a menu item
+    for guided in (folder / "references" / "guided").glob("*.md"):
+        assert guided.stem in codes, f"{folder.name}: orphan guided/{guided.name}"
+    # every reference file is reachable from the menu
+    for ref in (folder / "references").glob("*.md"):
+        assert ref.stem in codes, f"{folder.name}: references/{ref.name} not on the menu"
+
+
+LEGACY = re.compile(
+    r"\{output_folder\}|`docs/|ai-setup|bmad-help|module-help|(?<!llm_)config\.yaml|"
+    r"\bai_(prompt_flavor|output_folder)\b(?!\})"
+)
+# The convention line shows a project-relative example path on purpose.
+EXAMPLE = "relative to `{project-root}`"
+
+
+@pytest.mark.parametrize(
+    "doc", sorted(SKILLS.glob("ai-*/**/*.md")), ids=lambda p: str(p.relative_to(SKILLS))
+)
+def test_no_legacy_config_or_paths(doc):
+    hits = [
+        f"{n}: {line.strip()[:90]}"
+        for n, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1)
+        if EXAMPLE not in line
+        and LEGACY.search(line.replace("{ai_output_folder}", "").replace("{ai_prompt_flavor}", ""))
+    ]
+    assert hits == []

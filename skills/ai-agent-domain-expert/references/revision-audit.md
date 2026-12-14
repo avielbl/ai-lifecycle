@@ -8,28 +8,28 @@ After `ai-agent-researcher analysis` has concluded an experiment cycle. Every co
 
 ## Phase 1: Gather Experiment Outcomes
 Read:
-1. `{output_folder}/experiments/{ID}/ANALYSIS_{timestamp}.md` — the most recent analysis report
-2. `{output_folder}/experiments/{ID}/TECHSPEC.md` — the contract that governed the cycle
-3. `docs/Research_Thesis.md` — the current hypothesis
+1. `{ai_output_folder}/experiments/{ID}/ANALYSIS_{timestamp}.md` — the most recent analysis report
+2. `{ai_output_folder}/experiments/{ID}/TECHSPEC.md` — the contract that governed the cycle
+3. `{ai_output_folder}/Research_Thesis.md` — the current hypothesis
 
 Confirm with the user: "Which experiment cycle are we auditing? Should I cover all upstream docs or specific ones?"
 
 ## Phase 2: Audit Each Upstream Document
 
-**Research Thesis (`docs/Research_Thesis.md`)**
+**Research Thesis (`{ai_output_folder}/Research_Thesis.md`)**
 - Does the Active Hypothesis still hold? Should it be refined or replaced?
 - Are Domain Failure Costs still accurate given experiment findings?
 - Add the experiment outcome to the **Hypothesis History** section (mandatory).
 
-**PRD (`docs/prd/PRD.md`)**
+**PRD (`{ai_output_folder}/prd/PRD.md`)**
 - Do any functional requirements need updating based on what was learned?
 - Were any requirements revealed as infeasible at current scale or with available data?
 
-**Architecture (`docs/architecture/Architecture.md`)**
+**Architecture (`{ai_output_folder}/architecture/Architecture.md`)**
 - Were architectural/paradigm assumptions validated or invalidated?
 - Should the model family (DL, gradient boosting, ensemble, etc.) be revisited?
 
-**Detailed Design (`docs/design/Detailed_Design.md`)**
+**Detailed Design (`{ai_output_folder}/design/Detailed_Design.md`)**
 - Should any INF-* or EXP-* tasks be retired, amended, or added for the next cycle?
 
 ## Phase 3: Write Amendments
@@ -38,7 +38,7 @@ Amend each document in place. Keep amendments minimal and focused — only chang
 **Ask, don't guess:** where the evidence supports more than one plausible amendment (e.g., refine vs reject the hypothesis), present the options with a brief recommendation and let the user decide.
 
 ## Phase 4: Revision Log
-Produce `{output_folder}/revisions/Revision_Log.md` (or append to it if it exists) containing:
+Produce `{ai_output_folder}/revisions/Revision_Log.md` (or append to it if it exists) containing:
 - **Cycle ID:** Which experiment cycle this covers
 - **Thesis Status:** hypothesis confirmed / refined / rejected
 - **Documents Amended:** list with a one-line summary of each change
