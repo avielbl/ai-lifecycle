@@ -236,3 +236,12 @@ def test_no_legacy_config_or_paths(doc):
         and LEGACY.search(line.replace("{ai_output_folder}", "").replace("{ai_prompt_flavor}", ""))
     ]
     assert hits == []
+
+
+@pytest.mark.parametrize("migration", sorted(RECORD.glob("migration-*.toml")), ids=lambda p: p.name)
+def test_migrations_have_required_keys(migration, record):
+    table = load_toml(migration)["migration"]
+    required = {"module", "from", "to", "title", "summary", "detect", "guide", "checklist"}
+    assert required <= set(table)
+    assert table["module"] == record["code"]
+    assert isinstance(table["checklist"], list) and table["checklist"]

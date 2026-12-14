@@ -1,0 +1,98 @@
+# The ai module's first migration: AI Lifecycle 5 (BMad v6) to 6 (BMad v7).
+# `bmad migrate` runs a module's `migration-<n>.toml` files in `<n>` order.
+
+[migration]
+module = "ai"
+from = "5"
+to = "6"
+title = "Carry AI Lifecycle 5 settings into BMad v7 config"
+summary = "Moves the v5 `ai` settings from the YAML config into `[modules.ai]`, turns `ai_internal_sources` and `ai_mcp_servers` into `core.knowledge_sources` entries, and offers to remove the v5 traces. Lifecycle documents and the memory bank stay where they are."
+
+# Read-only signals. Any one of them makes this migration worth offering.
+detect = """
+- `_bmad/config.yaml` or `_bmad/config.user.yaml` holds an `ai:` section, or keys starting with `ai_` (written by the v5 `ai-setup configure`).
+- `_bmad/ai/config.yaml` exists (a v5 install from before the shared config).
+- `_bmad/module-help.csv` has rows for module `ai`.
+- A skills folder (`.claude/skills/`, `.agents/skills/` and the like) holds `ai-setup/`, or an `ai-agent-*` folder holding `bmad-manifest.json` (v5 copies, which lack the v6 `customize.toml` and `references/`).
+It does not apply once none of these remain.
+"""
+
+target = """
+_bmad/config.toml                 [modules.ai] output_folder, experiment_tracker, tracker_url, tracker_offline
+_bmad/custom/config.user.toml     [modules.ai] prompt_flavor (personal)
+_bmad/custom/config.toml          [core.knowledge_sources.<id>], one per v5 internal source (team)
+configs/llm_config.yaml           unchanged: it already holds the v5 LLM provider and model
+<output folder>/                  unchanged: lifecycle documents and memory/ keep their paths
+.ai-v5-v6-migration-backup-<datetime>/   a copy of `_bmad/` made first; never committed
+"""
+
+questions = """
+| Question | Default |
+|---|---|
+| The v5 settings found are `<summary>`. Carry them over as shown? | Yes |
+| Each v5 internal source becomes the entry shown. Are the MCP server names exactly as registered in your IDE or MCP config? | Yes |
+| Remove the v5 traces listed (YAML `ai` section, `module-help.csv` rows, v5 skill copies)? | No |
+"""
+
+precautions = """
+- Nothing changes before the plan is approved. The only write before approval is the backup.
+- Never move, rename or edit lifecycle documents, notebooks or anything under the memory bank.
+- Never guess an MCP server name. v5 sometimes stored the Claude Code tool prefix (`mcp__atlassian`); `tool` takes the registered server name (`atlassian`), so confirm each one with the user.
+- Leave other modules' keys in the YAML files untouched; remove only the `ai` section and `ai_*` keys, and only on yes.
+- Never commit the backup. Never push.
+"""
+
+guide = """
+## 1. Inventory and back up
+
+Read the `ai` section and every `ai_*` key in `_bmad/config.yaml` and `_bmad/config.user.yaml`, plus `_bmad/ai/config.yaml` when present. Copy `_bmad/` to `.ai-v5-v6-migration-backup-<datetime>/` and add that folder to `.gitignore`.
+
+## 2. Plan
+
+Map each value, and show the plan with the questions above:
+
+| v5 key | v6 home |
+|---|---|
+| `ai_output_folder` (`docs` or `{project-root}/docs`) | `modules.ai.output_folder` in `_bmad/config.toml`, written with the `{project-root}/` prefix |
+| `ai_prompt_flavor` | `modules.ai.prompt_flavor` in `_bmad/custom/config.user.toml` |
+| `ai_experiment_tracker` (`undecided` becomes `none`) | `modules.ai.experiment_tracker` in `_bmad/config.toml` |
+| `ai_tracker_url`, `ai_tracker_offline` | `modules.ai.tracker_url`, `modules.ai.tracker_offline` in `_bmad/config.toml` |
+| `ai_llm_provider`, `ai_llm_model` | none: `configs/llm_config.yaml` already holds them |
+| `ai_internal_sources` + `ai_mcp_servers` | one `[core.knowledge_sources.<id>]` per source in `_bmad/custom/config.toml` |
+
+For each internal source (skip `none`):
+
+- `mode: mcp`: `kind = "mcp"`, `tool` = its server, `target` from its scope (`project=<keys>` for Jira, `space=<keys>` for Confluence, the library for SharePoint), `scope = ["research"]`.
+- `mode: export`: `kind = "path"`, `target = "{project-root}/imports/<jira|confluence|sharepoint|docs>"`, `scope = ["research"]`.
+- `network_share`: `kind = "path"`, `target` = its mount path from scope.
+- A server serving papers (an arXiv mirror or paper search): `kind = "mcp"`, `scope = ["literature"]`.
+- Ids are lowercase kebab-case, such as `jira`, `confluence-ml` or `imports-sharepoint`. Add a one-line `guidance` when the v5 scope text carried one.
+
+## 3. Write, after approval
+
+- `[modules.ai]` in `_bmad/config.toml`: add or update only the keys in the plan, keeping the rest of the file as it is. A later `bmad setup ai` then skips the questions already answered.
+- `prompt_flavor`: `_bmad/custom/config.user.toml`.
+- Knowledge sources: hand the blocks to the `bmad-customize` skill, which writes `_bmad/custom/config.toml` and validates it.
+
+## 4. Remove v5 traces, only on yes
+
+- The `ai` section and `ai_*` keys from `_bmad/config.yaml` and `_bmad/config.user.yaml`; delete a file left empty.
+- `_bmad/ai/` and the `ai` rows of `_bmad/module-help.csv`.
+- v5 skill copies: `ai-setup/` (`bmad setup` also offers this, from `retired.toml`) and any `ai-agent-*` folder holding `bmad-manifest.json` but no `customize.toml`; then reinstall the module the way `skills/bmod-ai/bmod.toml` says it was installed.
+- Leave the project `scripts/` helper copies; they still work.
+
+## 5. Report
+
+Show the resolved values (`resolve_config.py --key modules.ai`), the sources (`resolve_config.py --resolve-sources --include-disabled`), what was removed, and the backup path. Suggest `bmad setup ai` when it has not run since the upgrade.
+"""
+
+checklist = [
+  "Backup of `_bmad/` made before any change, and gitignored",
+  "`resolve_config.py --key modules.ai.output_folder` names the folder v5 used",
+  "`modules.ai.prompt_flavor` matches the v5 value, when v5 set one",
+  "Tracker keys match v5 (`undecided` carried as `none`)",
+  "Every v5 internal source appears in `--resolve-sources --include-disabled` with a user-confirmed server name or path",
+  "`resolve_config.py --check` reports no problems",
+  "No lifecycle document, notebook or memory-bank file moved or changed",
+  "v5 traces removed only where the user said yes",
+]

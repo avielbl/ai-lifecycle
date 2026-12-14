@@ -2,6 +2,8 @@
 
 **Status:** Proposed — pending user decisions (§8)
 
+> **6.0.0 update (BMad v7):** the flavor mechanism shipped in 5.1.0 and carries over unchanged in behavior. The setting is now `modules.ai.prompt_flavor`, asked by `bmad setup ai` as a personal answer (`_bmad/custom/config.user.toml`), and the overlays live in `<agent>/references/guided/<capability>.md`. References below to `ai_prompt_flavor`, `config.user.yaml`, `ai-setup` and `<agent>/guided/` describe the 5.x layout.
+
 ## 1. Problem
 
 All preliminary testing of this module ran on **Claude Code with SOTA models (Opus 4.8 and better)**. The capability prompts are written for that profile: terse operating instructions, open-ended judgment ("present options with a recommendation"), multi-step files the agent is trusted to sequence itself, and free-form output templates described rather than spelled out.

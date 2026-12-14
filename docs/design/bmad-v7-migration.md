@@ -272,3 +272,13 @@ Optional after release: a `bmad-eval` baseline for one capability per agent (Too
 - **Skills CLI security scan** will likely rate some of our skills Med/High (scripts, MCP reads, external text), as it does BMad's own. Explain this in the README, as BMad does.
 - **Harness glue.** Re-check the opencode and Copilot paths once the Skills CLI installs into `.agents/skills`. The Copilot prompt files point at skill paths.
 - **Tracker changes after setup.** Defaults live in the record; a Stage 3 choice is persisted as a team override via `bmad-customize`. Confirm `resolve_config.py` returns the override before `infra` runs.
+
+## 15. Implementation notes (6.0.0)
+
+What the build verified, and where it departed from the plan above.
+
+- **Verified by execution** in a scratch project with the Skills CLI and a local BMAD-METHOD v7.2.1 checkout: `npx skills add <repo> --skill '*'` installs all seven folders with their `references/` and scripts; `setup.py --status` sees module `ai` 6.0.0 with no problems and no unmet requirements; setup writes `[modules.ai]` (two answers, three silent defaults) and the personal `prompt_flavor`; `resolve_config.py`, `resolve_customization.py` (including a team override replacing a menu item by `code`), `knowledge.py` (digest section 2,321 bytes of the 5,500 budget, all three topics, search), `roster.py`, `--resolve-sources --scope research|literature` and `--check` all behave as designed; `knowledge.py` lists `migration-1.toml`; every helper runs from its skill folder with `uv run` and its PEP 723 header; `ai-new-project` scaffolds in place.
+- **Not run locally:** `validate_manifests.py` as a standalone command. CI runs it through BMad's pinned GitHub Action. `tests/test_bmod_layout.py` checks the same invariants as our own tests, and the runtime checks it ends with (setup discovery, knowledge index, digest budget) passed in the scratch project.
+- **Update check before release:** until `main` carries `skills/bmod-ai/bmod.toml`, `bmad setup` reports the module's update state as `could-not-check` (HTTP 404). That is expected and harmless.
+- **CI pin:** the validator action is pinned to the v7.2.1 release commit (`5b9138e`), not `466d382`; the validator is identical in both.
+- **Sources are read when a capability runs**, with `--resolve-sources --scope …`, not at activation with `--key core.knowledge_sources`: that call returns only the matching, active entries and resolves `path` targets.

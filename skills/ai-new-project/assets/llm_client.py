@@ -7,7 +7,7 @@ Supports two interchangeable providers:
     Together, Groq, Mistral, Azure, … (uses the openai SDK with configurable base_url)
 
 Config is read from configs/llm_config.yaml in the project root.
-The config file is created by init_project.py (ai-setup new-project).
+The config file is created by init_project.py (the ai-new-project skill).
 
 Usage
 -----
