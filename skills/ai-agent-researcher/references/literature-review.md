@@ -12,8 +12,8 @@ Surveys potential similar work and research directions for the problem framed by
 - Fetch and read the most promising sources in depth; prefer primary sources over summaries.
 
 ### Mode B: Internal Sources (Air-Gapped or Corporate)
-- **MCP first:** read `ai_mcp_servers` from the resolved config. Air-gapped networks may run their **own internal MCP servers** (e.g. an internal arXiv mirror or paper-search gateway) — never assume air-gapped means no MCP. If a relevant server is recorded, query it for papers and prior work before asking for files.
-- **Background folder:** ask the user for the location of a background folder containing PDFs, exported papers, or saved articles — **any path the user names** (the conventional `imports/docs/` is only a default suggestion).
+- **Configured sources first:** `uv run "{project-root}/_bmad/scripts/resolve_config.py" --project-root "{project-root}" --resolve-sources --scope literature`. Air-gapped networks may run their **own internal MCP servers** (e.g. an internal arXiv mirror or paper-search gateway) — never assume air-gapped means no MCP. Query each `mcp` source (server in `tool`) for papers and prior work, and read each `path` source's `resolved_target`, before asking for files. Follow each source's `guidance`.
+- **Background folder:** when no `path` source covers it, ask the user for a background folder containing PDFs, exported papers, or saved articles — **any path the user names** (the conventional `imports/docs/` is only a default suggestion). Suggest recording it with Alex's `sources` capability.
 - Enumerate and read every provided document; ask the user to fill obvious coverage gaps if key topics are missing.
 - Cite MCP results by their returned identifier/URL and file-based sources by file path.
 

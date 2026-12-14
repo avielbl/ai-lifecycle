@@ -60,6 +60,11 @@ description = "Anytime: what worked before, validated parameters and dead ends, 
 prompt = "Read `{skill-root}/references/advise.md` fully and follow it."
 
 [[agent.menu]]
+code = "sources"
+description = "Anytime: detect MCP servers, ask about internal ones, and record Jira, Confluence, shares and paper mirrors as BMad knowledge sources"
+prompt = "Read `{skill-root}/references/sources.md` fully and follow it."
+
+[[agent.menu]]
 code = "revision-audit"
 description = "Stage 8: after an experiment cycle, audit and amend every upstream document"
 prompt = "Read `{skill-root}/references/revision-audit.md` fully and follow it."
