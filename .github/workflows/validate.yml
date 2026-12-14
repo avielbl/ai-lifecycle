@@ -1,0 +1,32 @@
+name: Validate
+
+on:
+  push:
+    branches: [main, v5]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  bmod:
+    name: bmod files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # BMad's own validator, pinned to the v7.2.1 release. Bump the SHA when
+      # moving required_skills to a newer bmad version.
+      - uses: bmad-code-org/BMAD-METHOD@5b9138e610fb5f9d16e302b4be3f5f031f440864 # v7.2.1
+
+  tests:
+    name: script tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+      - name: pytest
+        run: >
+          uv run --python 3.11 --no-project
+          --with pytest --with numpy --with scikit-learn --with matplotlib
+          --with pillow --with pyyaml --with nbformat
+          -m pytest tests -q

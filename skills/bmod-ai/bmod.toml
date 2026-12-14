@@ -1,0 +1,48 @@
+# Everything true of the whole ai module. `bmad setup ai` reads this record in place.
+
+[bmod]
+code = "ai"
+version = "6.0.0"
+update_source = "github:avielbl/ai-lifecycle/skills"
+changelog_url = "https://github.com/avielbl/ai-lifecycle/releases"
+skills = [
+  "ai-new-project",
+  "ai-agent-domain-expert",
+  "ai-agent-data-engineer",
+  "ai-agent-researcher",
+  "ai-agent-mlops-engineer",
+  "ai-agent-experimentation-engineer",
+]
+required_skills = [{ skill = "bmad", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" }]
+# Nice to have alongside. `bmad` mentions these once and does not insist.
+recommended_skills = [
+  { skill = "bmad-customize", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+  { skill = "bmad-party-mode", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" },
+]
+pre_install_message = "AI Lifecycle 6 runs on BMad v7. A project set up with AI Lifecycle 5 on BMad v6 keeps its documents as they are; after setup, ask `bmad` to run `bmad migrate ai` to carry your old settings over."
+post_install_message = """AI Lifecycle is ready: Alex (domain expert), Sam (data engineer), Maya (AI researcher), Kai (ML/MLOps engineer) and Jordan (experimentation engineer).
+New project: run `ai-new-project` to scaffold it. Existing project: start Stage 1 with Alex (`ai-agent-domain-expert`, domain research). To connect Jira, Confluence, network shares or internal MCP servers for research, ask Alex for `sources`. Ask `bmad` anytime for the next lifecycle step."""
+tour_highlights = [
+  { skills = ["ai-agent-domain-expert", "ai-agent-researcher"], text = "**Research-Grounded ML Projects** — domain research over web and internal sources, a literature review, and a research thesis before any model is chosen" },
+  { skills = ["ai-agent-mlops-engineer", "ai-agent-experimentation-engineer"], text = "**Contract-First Experiments** — locked TECHSPECs, reproducible uv infrastructure, logged runs, and tiered pass/fail analysis across DL, boosting, and classical ML" },
+  { skills = ["ai-agent-domain-expert"], text = "**A Memory That Compounds** — every stage distills findings, decisions, and lessons into a shared project memory bank the whole team reads" },
+]
+
+# Asked by `bmad setup ai` in this order. Members read each answer as modules.ai.<key>.
+[[bmod.config_questions]]
+key = "output_folder"
+prompt = "Where should AI Lifecycle documents and the project memory bank live?"
+default = "{project-root}/docs"
+
+[[bmod.config_questions]]
+key = "prompt_flavor"
+prompt = "Prompt flavor for the agent team: `standard` (frontier models such as Claude Opus or GPT-5 class) or `guided` (mid-tier, small or local models; adds step-by-step scaffolding)? This is your personal choice, so teammates can differ."
+default = "standard"
+scope = "user"
+
+# Seeded silently into _bmad/config.toml. Stage 3 (architecture) settles the tracker;
+# change these with the `bmad-customize` skill.
+[bmod.config_defaults]
+experiment_tracker = "none"
+tracker_url = ""
+tracker_offline = "auto"

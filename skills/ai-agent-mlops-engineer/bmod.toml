@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-ai"
+source = "github:avielbl/ai-lifecycle/skills"
+
+[skill.help]
+persona = "Kai, ML/MLOps Engineer"
+phase = "implement"
+when = "TECHSPEC, decisions log, training infra, inference pipeline, deployment"
+writes = "{modules.ai.output_folder}/experiments/<EXP>/TECHSPEC.md, implementation/, deployment/"
+after = ["ai-agent-experimentation-engineer"]

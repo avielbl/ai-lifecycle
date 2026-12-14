@@ -1,0 +1,10 @@
+[skill]
+bmod = "bmod-ai"
+source = "github:avielbl/ai-lifecycle/skills"
+
+[skill.help]
+persona = "Jordan, Experimentation Engineer"
+phase = "implement"
+when = "Run experiments against a locked TECHSPEC, results, hyperparameter optimization"
+writes = "{modules.ai.output_folder}/experiments/<EXP>/RUN_*.md, RESULTS_*.md"
+after = ["ai-agent-researcher"]
