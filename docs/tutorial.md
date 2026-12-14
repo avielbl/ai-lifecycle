@@ -2,65 +2,88 @@
 
 A hands-on walk through every stage (0 → 9) using a realistic example: a card-transaction fraud classifier for a payments team. Each stage shows what you invoke, what the agent asks, what artifact lands where, and the review gate that ends it. Interactions are abridged — your sessions will be longer.
 
-Conventions used below: `ai_output_folder` is configured as `docs`, the tracker is MLflow, and the IDE is Claude Code. **Every stage ends with a review gate** — the agent stops, summarizes, and waits for your explicit approval; nothing chains automatically.
+Conventions used below: the AI Lifecycle output folder (`modules.ai.output_folder`) is `docs`, the tracker is MLflow, and the IDE is Claude Code. **Every stage ends with a review gate** — the agent stops, summarizes, and waits for your explicit approval; nothing chains automatically.
 
 ---
 
-## Stage 0 — Install, Configure, Scaffold
+## Stage 0 — Install, Set Up, Scaffold
 
-### Install the module
+### Install BMad and the module
 
 ```bash
-npx bmad-method install --directory . --modules bmm \
-  --custom-source https://github.com/avielbl/ai-lifecycle --tools claude-code --yes
+mkdir fraud-detector && cd fraud-detector && git init
+npx skills add bmad-code-org/BMAD-METHOD/skills/core-tools --skill '*' -a claude-code -y
+npx skills add avielbl/ai-lifecycle --skill '*' -a claude-code -y
 ```
 
-The BMad installer collects the **core** settings (your name, languages, output folder) itself.
+The first command installs BMad's core tools (the `bmad` agent, `bmad-customize`, `bmad-party-mode` and others); the second installs the five agents, `ai-new-project` and the `bmod-ai` module record into `.claude/skills/`. Pin a release with `avielbl/ai-lifecycle#v6.0.0`.
 
-### Configure — note the dedup
+### Set up
 
 ```
-/ai-setup   → configure
+/bmad setup ai
 ```
 
-Because the installer already owns the core keys, `configure` **never re-asks them** — it only prompts for module keys that are still missing:
+`bmad` finds the module, shows its install message, and asks the two AI Lifecycle settings in one summary:
 
-> **ai-setup:** Fresh install detected. Core settings (user_name: Dana, output_folder: `{project-root}/_bmad-output`) are inherited from the BMad install — I'll show them in the summary where you can still override them. I only need the module settings:
-> 1. Where should lifecycle documents be saved? [docs]
-> 2. LLM provider for analysis scripts? [anthropic] — and which model name?
-> 3. Experiment tracking platform? [none]
-> 4. Which internal knowledge sources exist? [none]
+> **bmad:** Pending settings — **ai**: output folder `{project-root}/docs`; prompt flavor `standard` (personal, not committed). **core-tools**: design system (nothing set). Change any of these?
 >
-> *You:* docs / anthropic, claude-sonnet-4-6 / mlflow / jira + confluence
+> *You:* Keep them.
 
-Selecting internal sources triggers **MCP detection (Step 2b)**:
+**What lands:** `_bmad/config.toml` with `[modules.ai] output_folder` plus three silent defaults (`experiment_tracker = "none"`, `tracker_url = ""`, `tracker_offline = "auto"`), `_bmad/custom/config.user.toml` with your `prompt_flavor`, and BMad's shared scripts in `_bmad/scripts/`. Every agent reads these at activation through `resolve_config.py`.
 
-> **ai-setup:** Detected MCP servers: `mcp__atlassian` (Jira+Confluence). Use these for internal-source research? Are there additional or **internal** MCP servers I can't see — e.g. mirrors/gateways on an air-gapped network? Also: which Jira project keys and Confluence spaces are in scope?
+> This tutorial runs the default `standard` prompt flavor; if you use a mid-tier or local model, a `guided` flavor with step-by-step scaffolding exists — switch with the `bmad-customize` skill (`modules.ai.prompt_flavor = "guided"`, personal) (see "Prompt Flavors" in the README).
+
+### Connect internal sources
+
+```
+/ai-agent-domain-expert   → sources
+```
+
+> **Alex:** Detected MCP servers: `atlassian` (Jira and Confluence). Use these for research? Are there other or **internal** MCP servers I can't see — mirrors or gateways on an air-gapped network? And which Jira projects and Confluence spaces are in scope?
 >
 > *You:* Yes, use atlassian. No internal servers. Jira: PAY, FRAUD. Confluence: RISK.
+>
+> **Alex:** Proposed team entries for `_bmad/custom/config.toml`:
+>
+> ```toml
+> [core.knowledge_sources.jira-payments]
+> kind = "mcp"
+> tool = "atlassian"
+> target = "project=PAY,FRAUD"
+> scope = ["research"]
+> guidance = "Fraud post-mortems and chargeback incidents."
+>
+> [core.knowledge_sources.confluence-risk]
+> kind = "mcp"
+> tool = "atlassian"
+> target = "space=RISK"
+> scope = ["research"]
+> ```
+>
+> Approve?
 
-Because a tracker was chosen, it also asks `ai_tracker_url` (blank = SaaS) and `ai_tracker_offline` (auto). Finally, fresh installs get: *"Import memory from a previous project? (path to its `memory/` folder, or none)"*.
-
-> This tutorial runs the default `standard` prompt flavor; if you use a mid-tier or local model, a `guided` flavor with step-by-step scaffolding exists — switch via `ai_prompt_flavor` in `_bmad/config.user.yaml` (see "Prompt Flavors" in the README).
-
-**What lands:** the `ai` section in `_bmad/config.yaml` (+ `config.user.yaml`), `module-help.csv` rows for `/bmad-help`, the output directory tree, and the seeded memory bank — `docs/memory/index.md` (header row only) and `docs/memory/imports.yaml`.
+On approval Alex hands the entries to `bmad-customize`, which writes and validates the file. From now on `domain-research` and `advise` read them with `resolve_config.py --resolve-sources --scope research` and only confirm the targets per run.
 
 ### Scaffold the project
 
 ```
-/ai-setup   → new-project
+/ai-new-project
 ```
 
-The skill collects project name, IDE, Python version, tracker, data location, artifact registry, compute topology, and git remote, then runs:
+The skill collects IDE, Python version, tracker, data location, artifact registry, compute topology, the LLM provider and model for the project's analysis scripts, and the git remote, then runs:
 
 ```bash
-uv run .claude/skills/ai-lifecycle/scripts/init_project.py \
+uv run "{skill-root}/scripts/init_project.py" \
   --ide claude-code --tracker mlflow --python-version 3.11 \
   --data-location local --artifact-registry tracker-native \
-  --compute same-machine --git-remote git@github.com:acme/fraud-detector.git --yes
+  --compute same-machine --llm-provider anthropic --llm-model claude-sonnet-4-6 \
+  --output-folder docs --git-remote git@github.com:acme/fraud-detector.git --yes
 ```
 
-**What lands:** the directory tree (`data/`, `src/fraud_detector/`, `tests/`, `notebooks/`, `configs/`, `scripts/`, `logs/`, `docs/…`), `pyproject.toml` with **zero dependencies**, an empty `.venv` via `uv venv`, a git repo on `main` with the scaffold committed and `origin` registered (**never pushed** — it prints `git push -u origin main` as a next step), `.claude/CLAUDE.md`, `configs/llm_config.yaml`, `configs/project_infra.yaml` (data/artifacts/compute decisions), `docker/Dockerfile.train` + `docker/README.md` (built at Stage 5+, not now), and the gitignored `imports/` drop-folder tree.
+**What lands:** the directory tree (`data/`, `src/fraud_detector/`, `tests/`, `notebooks/`, `configs/`, `scripts/` with the helper scripts, `logs/`, `docs/…`), `pyproject.toml` with **zero dependencies**, an empty `.venv` via `uv venv`, a git repo on `main` with the scaffold committed and `origin` registered (**never pushed** — it prints `git push -u origin main` as a next step), `.claude/CLAUDE.md`, `configs/llm_config.yaml`, `configs/project_infra.yaml` (data/artifacts/compute decisions), `docker/Dockerfile.train` + `docker/README.md` (built at Stage 5+, not now), the gitignored `imports/` drop-folder tree, and the seeded memory bank — `docs/memory/index.md` (header row only) and `docs/memory/imports.yaml`.
+
+Because you picked MLflow, the skill offers to record it as the project default; on yes, `bmad-customize` sets `modules.ai.experiment_tracker = "mlflow"` (and `tracker_url` for a self-hosted server) in `_bmad/custom/config.toml`, where Kai and Jordan read it.
 
 ---
 
@@ -114,7 +137,7 @@ Sam reads the Research Thesis and `background` memory entries, asks for the data
 
 **Artifacts (two, both gated together):**
 - `docs/eda/EDA_Report.md` — distributions, quality, leakage checks, the **baseline performance floor**, recommended class weights, implications for architecture.
-- `notebooks/eda_report.ipynb` — built programmatically (`scripts/build_notebook.py` + nbformat) and **executed headlessly** via `jupyter nbconvert --execute`, so committed cells contain rendered histograms, correlation heatmap, class-balance chart, and baseline tables.
+- `notebooks/eda_report.ipynb` — built programmatically (Sam's `build_notebook.py` + nbformat) and **executed headlessly** via `jupyter nbconvert --execute`, so committed cells contain rendered histograms, correlation heatmap, class-balance chart, and baseline tables.
 
 After approval Sam updates Thesis Section IV and writes `background` memory entries (data facts + baseline floor).
 
@@ -126,7 +149,7 @@ After approval Sam updates Thesis Section IV and writes `background` memory entr
 
 Maya reads Thesis + EDA report and retrieves `finding`/`result`/`decision` entries. Ask-don't-guess moment:
 
-> **Maya:** Paradigm candidates: (a) XGBoost — strong tabular baseline, fast iteration (recommended); (b) LightGBM; (c) TabNet. Tracker: config says MLflow — I'll keep it unless you want to revisit (any change is written back via `ai-setup configure`).
+> **Maya:** Paradigm candidates: (a) XGBoost — strong tabular baseline, fast iteration (recommended); (b) LightGBM; (c) TabNet. Tracker: config says MLflow — I'll keep it unless you want to revisit (any change is persisted with `bmad-customize`).
 
 **Artifact:** `docs/architecture/Architecture.md`. **Gate**, then memory: `decision` entries for the chosen paradigm **and each rejected one, with reasons**.
 
@@ -152,7 +175,7 @@ Kai retrieves `result`/`decision` entries, creates the experiment folder, reads 
 /ai-agent-mlops-engineer   → infra
 ```
 
-Kai retrieves `lesson` entries, implements the INF-* tasks, then runs **the first and only package installation** of the lifecycle: `uv sync`. Next, **tracker verification**: `mlflow.MlflowClient(tracking_uri=…).search_experiments(max_results=1)` using `ai_tracker_url`. On success the resolved URL is recorded in the Infra Log; on failure (or `ai_tracker_offline: true`) Kai **warns, switches to the offline store (`file:./mlruns`), records it, and continues** — a dead tracker never hard-fails Stage 5. A smoke test on dummy data closes the stage. **Artifact:** `docs/implementation/Infra_Log.md` (including failed attempts — mandatory). **Gate**, then `lesson` memory entries.
+Kai retrieves `lesson` entries, implements the INF-* tasks, then runs **the first and only package installation** of the lifecycle: `uv sync`. Next, **tracker verification**: `mlflow.MlflowClient(tracking_uri=…).search_experiments(max_results=1)` using `modules.ai.tracker_url`. On success the resolved URL is recorded in the Infra Log; on failure (or `modules.ai.tracker_offline = "true"`) Kai **warns, switches to the offline store (`file:./mlruns`), records it, and continues** — a dead tracker never hard-fails Stage 5. A smoke test on dummy data closes the stage. **Artifact:** `docs/implementation/Infra_Log.md` (including failed attempts — mandatory). **Gate**, then `lesson` memory entries.
 
 ## Stage 6 — Experiment (Jordan)
 
@@ -246,4 +269,4 @@ docs/
 └── memory/  index.md · entries/*.md · imports.yaml
 ```
 
-Run `/bmad-help` at any point — it reads project state and tells you the next agent and capability.
+Ask `/bmad` at any point — it reads project state and tells you the next agent and capability.

@@ -92,7 +92,7 @@ CLAUDE_MD_TEMPLATE = """\
 
 | Slash Command | Stages | Role |
 |---------------|--------|------|
-| /ai-agent-domain-expert | 1, 1.5, 8, anytime | Domain Expert — domain research, problem framing, PRD, advise, revision audit |
+| /ai-agent-domain-expert | 1, 1.5, 8, anytime | Domain Expert — domain research, problem framing, PRD, advise, revision audit, internal sources |
 | /ai-agent-data-engineer | 2 | Data Engineer — EDA, baseline, data quality |
 | /ai-agent-researcher | 1.2, 3, 4, 7 | AI Researcher — literature review, architecture, detailed design, analysis |
 | /ai-agent-mlops-engineer | 4.5, 5, 9, anytime | ML/MLOps Engineer — TECHSPEC, infrastructure, deployment, inference pipeline |
@@ -133,7 +133,7 @@ The first `uv sync` runs in ai-agent-mlops-engineer infra (Stage 5) as part of t
 # ---------------------------------------------------------------------------
 AGENT_ROSTER = [
     ("ai-agent-domain-expert", "1, 1.5, 8, anytime",
-     "Domain Expert — domain research, problem framing, PRD, advise, revision audit"),
+     "Domain Expert — domain research, problem framing, PRD, advise, revision audit, internal sources"),
     ("ai-agent-data-engineer", "2",
      "Data Engineer — EDA, baseline, data quality"),
     ("ai-agent-researcher", "1.2, 3, 4, 7",
